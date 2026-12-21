@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="assets/image_d2c29e.jpg" alt="Akademi Fantasia Era Klasik (2003–2012)" height="90" />
+  <img src="assets/logo-akademi-fantasia.png" alt="Akademi Fantasia Era Klasik (2003–2012)" height="90" />
   &nbsp;&nbsp;&nbsp;
-  <img src="assets/image_d2c2a6.png" alt="Akademi Fantasia Era Baharu (2013–2016+)" height="90" />
+  <img src="assets/logo-akademi-fantasia-2013.png" alt="Akademi Fantasia Era Baharu (2013–2016+)" height="90" />
 
   <h1>Akademi Fantasia: Arkib Empirikal &amp; Legasi Kejayaan (2003–2026)</h1>
   <p><strong>The Empirical Legacy &amp; Success Archive</strong></p>
