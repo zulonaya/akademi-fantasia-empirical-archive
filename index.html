@@ -1,1 +1,942 @@
+<!-- ... existing code ... -->
+  <!-- Google Fonts: Outfit, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#000000',
+            canvas: '#09090D',
+            obsidian: '#09090D',
+            surface: '#14141D',
+            surfaceLight: '#1D1C28',
+            elevated: '#1D1C28',
+            afOrange: '#FF8C1A',
+            afOrangeText: '#FFB347',
+            gold: '#FFD21F',
+            goldLight: '#FFE066',
+            goldDim: '#9A7800',
+            magenta: '#F01D88',
+            magentaSolid: '#D60072',
+            magentaText: '#FF7AC2',
+            crimson: '#FF5233',
+            crimsonText: '#FF8B73',
+            plum: '#B83B92',
+            plumText: '#E799D0',
+            alabaster: '#F8FAFC',
+            muted: '#A8A2B8',
+          },
+          fontFamily: {
+            display: ['"Outfit"', 'system-ui', 'sans-serif'],
+            serif: ['"Outfit"', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-void: #000000;
+      --bg-canvas: #09090D;
+      --bg-surface: #14141D;
+      --bg-elevated: #1D1C28;
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-active: rgba(255, 140, 26, 0.48);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #A8A2B8;
+      --af-gradient: linear-gradient(90deg, #FFD21F 0%, #FF8C1A 45%, #F01D88 100%);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .ambient-bg {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 140, 26, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(240, 29, 136, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(255, 210, 31, 0.05) 0%, transparent 48%);
+    }
+
+    .af-top-strip {
+      height: 3px;
+      width: 100%;
+      background: var(--af-gradient);
+    }
+
+    .logo-divider {
+      width: 1px;
+      background: linear-gradient(180deg, rgba(255, 140, 26, 0.45) 0%, rgba(240, 29, 136, 0.45) 100%);
+    }
+
+    .af-gradient-text {
+      background: var(--af-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .glass-card {
+      background: rgba(20, 20, 29, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .glass-card-hover {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-active);
+      box-shadow: 0 12px 30px -10px rgba(255, 140, 26, 0.18);
+    }
+
+    :focus-visible {
+      outline: 2px solid #FFD21F;
+      outline-offset: 2px;
+    }
+
+    input[type="range"].gold-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: linear-gradient(90deg, rgba(255, 210, 31, 0.35), rgba(255, 140, 26, 0.45), rgba(240, 29, 136, 0.45));
+      height: 7px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].gold-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFD21F;
+      border: 3px solid #09090D;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px #FF8C1A, 0 0 12px rgba(255, 140, 26, 0.55);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].gold-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #09090D; }
+    ::-webkit-scrollbar-thumb { background: #2A293A; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FF8C1A; }
+
+    .tier-S { background: rgba(255, 210, 31, 0.14); color: #FFE066; border: 1px solid rgba(255, 210, 31, 0.48); }
+    .tier-A { background: rgba(240, 29, 136, 0.16); color: #FF7AC2; border: 1px solid rgba(240, 29, 136, 0.48); }
+    .tier-B { background: rgba(184, 59, 146, 0.18); color: #E799D0; border: 1px solid rgba(184, 59, 146, 0.48); }
+    .tier-C { background: rgba(255, 140, 26, 0.14); color: #FFB347; border: 1px solid rgba(255, 140, 26, 0.42); }
+    .tier-D { background: rgba(168, 162, 184, 0.14); color: #CBD5E1; border: 1px solid rgba(168, 162, 184, 0.35); }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen antialiased selection:bg-afOrange/35 selection:text-goldLight overflow-x-hidden">
+
+  <!-- Top 3px Signature Gradient Strip -->
+  <div class="af-top-strip fixed top-0 left-0 right-0 z-50"></div>
+
+  <!-- ==================== STICKY HEADER / NAVIGATION ==================== -->
+  <header class="sticky top-[3px] z-40 bg-void border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2 sm:gap-4">
+        <!-- Dual Side-by-Side Seamless Logos -->
+        <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0 cursor-pointer bg-void" onclick="switchSection('overview')" title="Akademi Fantasia: Arkib Empirikal (2003–2026)">
+          <img src="image_d2c29e.jpg" alt="Logo Klasik Akademi Fantasia (2003–2012)" class="h-7 sm:h-9 md:h-10 w-auto max-w-[110px] sm:max-w-[150px] object-contain border-0 shadow-none" onerror="this.style.display='none'" />
+          <div class="logo-divider h-7 sm:h-8 shrink-0" aria-hidden="true"></div>
+          <img src="image_d2c2a6.png" alt="Logo Moden AF Faceted (2013–2016+)" class="h-7 sm:h-9 md:h-10 w-auto max-w-[110px] sm:max-w-[150px] object-contain border-0 shadow-none" onerror="this.style.display='none'" />
+          <span id="brandSubtitle" class="hidden xl:inline-block font-mono text-[10px] uppercase tracking-[0.18em] text-afOrangeText pl-1">
+            Arkib Empirikal 2003–2026
+          </span>
+        </div>
+
+        <!-- Primary Navigation Tabs (Desktop >= md) -->
+        <nav class="hidden md:flex items-center gap-1" aria-label="Main Navigation">
+          <button onclick="switchSection('overview')" data-nav="overview" data-i18n="nav_overview" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition-colors text-obsidian bg-afOrange border border-afOrange whitespace-nowrap">
+            Kisah Kejayaan
+          </button>
+          <button onclick="switchSection('engine')" data-nav="engine" data-i18n="nav_engine" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition-colors text-slate-200 hover:text-goldLight hover:bg-white/5 border border-transparent whitespace-nowrap">
+            Enjin Matematik FCSI
+          </button>
+          <button onclick="switchSection('leaderboards')" data-nav="leaderboards" data-i18n="nav_leaderboards" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition-colors text-slate-200 hover:text-goldLight hover:bg-white/5 border border-transparent whitespace-nowrap">
+            Carta Kedudukan
+          </button>
+          <button onclick="switchSection('analytics')" data-nav="analytics" data-i18n="nav_analytics" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition-colors text-slate-200 hover:text-goldLight hover:bg-white/5 border border-transparent whitespace-nowrap">
+            Analitik
+          </button>
+          <button onclick="switchSection('archive')" data-nav="archive" data-i18n="nav_archive" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition-colors text-slate-200 hover:text-goldLight hover:bg-white/5 border border-transparent whitespace-nowrap">
+            Pustaka 173 Alumni
+          </button>
+        </nav>
+
+        <!-- Language Toggle Pill [ BM | EN ] & Mobile Hamburger -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold/10 border border-gold/40 text-goldLight font-mono text-[11px] tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
+            <span data-i18n="cohort_badge">Kohort N = 173</span>
+          </span>
+
+          <!-- High-Contrast Language Toggle Pill -->
+          <div class="inline-flex items-center p-0.5 sm:p-1 rounded-full bg-surfaceLight border border-afOrange/45" role="group" aria-label="Language Switcher">
+            <button id="btnLangMS" onclick="setLanguage('ms')" class="px-2.5 sm:px-3 py-1 rounded-full font-mono text-[11px] sm:text-xs font-bold transition-all bg-afOrange text-canvas shadow">
+              BM
+            </button>
+            <button id="btnLangEN" onclick="setLanguage('en')" class="px-2.5 sm:px-3 py-1 rounded-full font-mono text-[11px] sm:text-xs font-bold transition-all text-slate-200 hover:text-white">
+              EN
+            </button>
+          </div>
+
+          <!-- Mobile Hamburger Menu Toggle (< md) -->
+          <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden w-10 h-10 rounded-lg bg-surfaceLight border border-white/15 flex items-center justify-center text-alabaster hover:border-afOrange transition" aria-label="Toggle Menu" aria-expanded="false">
+            <span id="hamburgerIcon" class="text-lg leading-none">☰</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu (< md) -->
+      <div id="mobileMenu" class="hidden md:hidden pb-4 pt-2 border-t border-white/10 space-y-1.5 bg-void">
+        <button onclick="switchSection('overview'); toggleMobileMenu(false)" data-nav="overview" data-i18n="nav_overview" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold min-h-[44px] text-obsidian bg-afOrange border border-afOrange">Kisah Kejayaan</button>
+        <button onclick="switchSection('engine'); toggleMobileMenu(false)" data-nav="engine" data-i18n="nav_engine" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold min-h-[44px] text-slate-200 border border-transparent hover:bg-white/5">Enjin Matematik FCSI</button>
+        <button onclick="switchSection('leaderboards'); toggleMobileMenu(false)" data-nav="leaderboards" data-i18n="nav_leaderboards" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold min-h-[44px] text-slate-200 border border-transparent hover:bg-white/5">Carta Kedudukan</button>
+        <button onclick="switchSection('analytics'); toggleMobileMenu(false)" data-nav="analytics" data-i18n="nav_analytics" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold min-h-[44px] text-slate-200 border border-transparent hover:bg-white/5">Analitik</button>
+        <button onclick="switchSection('archive'); toggleMobileMenu(false)" data-nav="archive" data-i18n="nav_archive" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold min-h-[44px] text-slate-200 border border-transparent hover:bg-white/5">Pustaka 173 Alumni</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
+
+    <!-- ================================================================== -->
+    <!-- SECTION 1: HERO & EXECUTIVE SUCCESS STORY                          -->
+    <!-- ================================================================== -->
+    <section id="sec-overview" class="app-section space-y-10">
+      <!-- Editorial Hero -->
+      <div class="relative rounded-3xl bg-void border border-white/10 p-6 sm:p-10 lg:p-12 overflow-hidden">
+        <div class="absolute top-0 right-0 w-80 h-80 bg-magenta/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-72 h-72 bg-afOrange/10 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none"></div>
+
+        <!-- Featured Dual Logo Era Evolution Banner -->
+        <div class="relative z-10 mb-8 pb-7 border-b border-white/10 flex items-center justify-center sm:justify-start gap-4 sm:gap-8 bg-void">
+          <div class="flex flex-col items-center gap-2">
+            <img src="image_d2c29e.jpg" alt="Logo Klasik Akademi Fantasia (2003–2012)" class="h-14 sm:h-20 md:h-24 w-auto object-contain border-0 shadow-none" onerror="this.style.display='none'" />
+            <span data-i18n="era_classic" class="px-2.5 py-0.5 rounded-full bg-afOrange/15 border border-afOrange/45 text-afOrangeText font-mono text-[10px] sm:text-[11px] uppercase tracking-wider">2003–2012 • Era Klasik</span>
+          </div>
+          <div class="logo-divider h-16 sm:h-24 shrink-0" aria-hidden="true"></div>
+          <div class="flex flex-col items-center gap-2">
+            <img src="image_d2c2a6.png" alt="Logo Moden AF Faceted (2013–2016+)" class="h-14 sm:h-20 md:h-24 w-auto object-contain border-0 shadow-none" onerror="this.style.display='none'" />
+            <span data-i18n="era_modern" class="px-2.5 py-0.5 rounded-full bg-magenta/15 border border-magenta/45 text-magentaText font-mono text-[10px] sm:text-[11px] uppercase tracking-wider">2013–2016+ • Era Baharu</span>
+          </div>
+        </div>
+
+        <div class="relative z-10 max-w-4xl space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-afOrange/15 border border-afOrange/45 text-afOrangeText font-mono text-xs uppercase tracking-widest">
+            <span data-i18n="hero_badge">Monograf Penyelidikan Empirikal</span>
+            <span class="text-white/30">•</span>
+            <span>2003–2026</span>
+          </div>
+          <h1 id="heroTitle" class="font-display font-extrabold tracking-tight text-alabaster leading-[1.1]" style="font-size: clamp(1.9rem, 4.5vw, 3.6rem);">
+            Akademi Fantasia: <span class="af-gradient-text">Arkib Empirikal</span> &amp; Legasi Kejayaan
+          </h1>
+          <p id="heroSubtitle" class="text-slate-300 text-sm sm:text-base lg:text-lg leading-relaxed max-w-3xl">
+            Merentasi 13 musim rasmi (2003–2016) dan <em class="text-alabaster font-semibold">AF Megastar</em>, program <strong class="text-alabaster">Akademi Fantasia</strong> terbitan Astro telah melahirkan <strong class="text-goldLight">173 alumni</strong> ke dalam ekosistem hiburan Malaysia. Analisis kuantitatif membuktikan AF merupakan inkubator bakat moden paling produktif di negara ini—menghasilkan 7 Juara Anugerah Juara Lagu (AJL), pelakon pecah panggung, penyampai radio nasional, serta usahawan berjaya bernilai jutaan ringgit.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button onclick="switchSection('leaderboards')" data-i18n="hero_cta1" class="px-5 py-2.5 rounded-xl bg-afOrange text-canvas font-bold text-sm hover:brightness-110 transition shadow-lg shadow-afOrange/20 min-h-[44px]">
+              Terokai Carta Kuasa
+            </button>
+            <button onclick="switchSection('engine')" data-i18n="hero_cta2" class="px-5 py-2.5 rounded-xl bg-magentaSolid text-white font-bold text-sm hover:brightness-110 transition min-h-[44px]">
+              Laras Pemberat Matematik FCSI
+            </button>
+            <button onclick="switchSection('archive')" data-i18n="hero_cta3" class="px-5 py-2.5 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/15 text-slate-200 font-semibold text-sm transition min-h-[44px]">
+              Semak Semua 173 Alumni
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 KPI Highlight Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
+          <div data-i18n="kpi1_label" class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-muted">Jumlah Kohort</div>
+          <div class="font-display text-2xl sm:text-3xl font-extrabold text-alabaster tabular-nums">173</div>
+          <div data-i18n="kpi1_sub" class="text-xs text-slate-300">13 Musim Rasmi (AF1–AF2016)</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5 border-gold/40">
+          <div data-i18n="kpi2_label" class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-goldLight">Tahap Legenda &amp; Ikon</div>
+          <div id="kpiTierSA" class="font-display text-2xl sm:text-3xl font-extrabold text-goldLight tabular-nums">28 <span class="text-xs sm:text-sm font-mono text-gold"> (Tier S &amp; A)</span></div>
+          <div data-i18n="kpi2_sub" class="text-xs text-slate-300">Ikon budaya, vokal &amp; arus perdana</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
+          <div data-i18n="kpi3_label" class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-magentaText">Juara &amp; Finalis Utama</div>
+          <div class="font-display text-2xl sm:text-3xl font-extrabold text-alabaster tabular-nums">7 <span class="text-xs sm:text-sm font-mono text-magentaText">AJL</span></div>
+          <div data-i18n="kpi3_sub" class="text-xs text-slate-300">Juara Lagu AJL, AIM, ABPBH &amp; FFM</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
+          <div data-i18n="kpi4_label" class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-afOrangeText">Nilai Komersial &amp; Usahawan</div>
+          <div class="font-display text-2xl sm:text-3xl font-extrabold text-alabaster tabular-nums">RM 100J+</div>
+          <div data-i18n="kpi4_sub" class="text-xs text-slate-300">Gabungan empayar perniagaan &amp; media</div>
+        </div>
+      </div>
+
+      <!-- The 4 Pillars of AF Success -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 data-i18n="pillars_title" class="font-display text-2xl sm:text-3xl font-bold text-alabaster">Empat Teras Kejayaan Alumni AF</h2>
+            <p data-i18n="pillars_sub" class="text-sm text-muted mt-1">Empat trajektori berbeza yang membuktikan impak Akademi Fantasia terhadap budaya pop dan perdagangan Malaysia.</p>
+          </div>
+          <span data-i18n="pillars_hint" class="font-mono text-xs text-afOrangeText">Klik mana-mana kad untuk profil lengkap</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <!-- Pillar 1 -->
+          <div onclick="openAlumniModalByName('Mawi')" class="cursor-pointer glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span data-i18n="p1_badge" class="px-2 py-0.5 rounded-md bg-gold/15 border border-gold/45 text-goldLight font-mono text-[10px] uppercase tracking-wider">Arketip I • Fenomena</span>
+                <span class="font-mono text-[11px] text-muted tabular-nums">AF3 • #1</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-alabaster">Mawi <span class="text-xs font-sans font-normal text-muted">(Asmawi Ani)</span></h3>
+              <p data-i18n="p1_desc" class="text-xs text-slate-300 leading-relaxed">
+                Mencetuskan gelombang "Tsumawi", fenomena budaya pop akar umbi terbesar dalam sejarah penyiaran moden Malaysia.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-white/10 text-[11px] font-mono text-goldLight">
+              <span data-i18n="p1_key">Aduh Saliha</span>
+              <span data-i18n="view_dossier">Profil →</span>
+            </div>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div onclick="openAlumniModalByName('Hafiz Suip')" class="cursor-pointer glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span data-i18n="p2_badge" class="px-2 py-0.5 rounded-md bg-magenta/15 border border-magenta/45 text-magentaText font-mono text-[10px] uppercase tracking-wider">Arketip II • Vokal &amp; AJL</span>
+                <span class="font-mono text-[11px] text-muted tabular-nums">AF7+</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-alabaster">Hafiz, Hael, Marsha &amp; Amir</h3>
+              <p data-i18n="p2_desc" class="text-xs text-slate-300 leading-relaxed">
+                Tulang belakang kritikal muzik Melayu kontemporari. Gabungan 6 trofi Juara Lagu AJL merentasi dua dekad.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-white/10 text-[11px] font-mono text-magentaText">
+              <span data-i18n="p2_key">6 Juara Lagu AJL</span>
+              <span data-i18n="p2_cta">Profil →</span>
+            </div>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div onclick="openAlumniModalByName('Ayda Jebat')" class="cursor-pointer glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span data-i18n="p3_badge" class="px-2 py-0.5 rounded-md bg-plum/20 border border-plum/50 text-plumText font-mono text-[10px] uppercase tracking-wider">Arketip III • Paradoks AF</span>
+                <span class="font-mono text-[11px] text-muted tabular-nums">AF9+</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-alabaster">Ayda Jebat &amp; Nabila Razali</h3>
+              <p data-i18n="p3_desc" class="text-xs text-slate-300 leading-relaxed">
+                Bukti mutlak Paradoks Kedudukan AF: tersingkir awal tetapi bangkit menguasai drama TV, pop tular dan media sosial.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-white/10 text-[11px] font-mono text-plumText">
+              <span data-i18n="p3_key">11J+ Pengikut</span>
+              <span data-i18n="p3_cta">Profil →</span>
+            </div>
+          </div>
+
+          <!-- Pillar 4 -->
+          <div onclick="openAlumniModalByName('Mila Jirin')" class="cursor-pointer glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span data-i18n="p4_badge" class="px-2 py-0.5 rounded-md bg-afOrange/15 border border-afOrange/45 text-afOrangeText font-mono text-[10px] uppercase tracking-wider">Arketip IV • Empayar</span>
+                <span class="font-mono text-[11px] text-muted tabular-nums">AF5+</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-alabaster">Mila Jirin, Nana &amp; Burn</h3>
+              <p data-i18n="p4_desc" class="text-xs text-slate-300 leading-relaxed">
+                Mila Jirin membina Bizmilla (~RM 50J/tahun); Nana Mahazan &amp; Burn menerajui radio dan TV nasional 20+ tahun.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-white/10 text-[11px] font-mono text-afOrangeText">
+              <span data-i18n="p4_key">~RM 50J / Thn</span>
+              <span data-i18n="p4_cta">Profil →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<!-- ... existing code ... -->
+      <!-- Formula Banner -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 border-afOrange/35 overflow-x-auto">
+        <div data-i18n="eng_eq_label" class="font-mono text-xs text-muted mb-2 uppercase tracking-wider">Persamaan Indeks Utama (Skala 0–100)</div>
+        <div class="font-mono text-base sm:text-xl text-goldLight whitespace-nowrap tabular-nums">
+          FCSI<sub>i</sub> = 100 × ( <span class="text-goldLight">w<sub>A</sub></span>·A + <span class="text-afOrangeText">w<sub>D</sub></span>·D + <span class="text-magentaText">w<sub>F</sub></span>·F + <span class="text-crimsonText">w<sub>M</sub></span>·M + <span class="text-plumText">w<sub>L</sub></span>·L )
+        </div>
+        <div class="mt-3 flex flex-wrap gap-3 sm:gap-4 text-xs text-slate-300 font-mono tabular-nums">
+          <span>∑ w<sub>k</sub> = <strong id="weightSumDisplay" class="text-goldLight">100%</strong></span>
+          <span class="text-white/25">•</span>
+          <span data-i18n="tier_s_def">Tahap S (Legenda): ≥ 80</span>
+          <span class="text-white/25">•</span>
+          <span data-i18n="tier_a_def">Tahap A (Elit): 65–79.9</span>
+          <span class="text-white/25">•</span>
+          <span data-i18n="tier_b_def">Tahap B (Mapan): 45–64.9</span>
+          <span class="text-white/25">•</span>
+          <span data-i18n="tier_c_def">Tahap C (Aktif): 25–44.9</span>
+          <span class="text-white/25">•</span>
+          <span data-i18n="tier_d_def">Tahap D (Peribadi): &lt; 25</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Sliders Panel -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+            <h3 data-i18n="eng_config_title" class="font-display text-xl font-bold text-alabaster">Konfigurasi Pemberat</h3>
+            <div class="flex items-center gap-4">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" id="autoNormalizeToggle" checked class="accent-afOrange w-4 h-4 rounded" />
+                <span data-i18n="eng_autonorm">Auto-Normalisasi (100%)</span>
+              </label>
+              <button onclick="resetWeights()" data-i18n="eng_reset" class="px-3 py-1.5 rounded-lg bg-surfaceLight hover:bg-afOrange hover:text-canvas border border-afOrange/45 text-afOrangeText text-xs font-mono font-bold transition min-h-[36px]">
+                Set Semula Pemberat
+              </button>
+            </div>
+          </div>
+
+          <!-- Slider A -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm gap-2">
+              <label for="sliderA" data-i18n="sl_A" class="font-medium text-goldLight">w_A — Prestij &amp; Anugerah (AJL, AIM, ABPBH, FFM)</label>
+              <span id="valA" class="font-mono font-bold text-alabaster tabular-nums shrink-0">25%</span>
+            </div>
+            <input id="sliderA" type="range" min="0" max="100" value="25" class="w-full gold-slider" oninput="handleWeightChange('A', this.value)" />
+          </div>
+
+          <!-- Slider D -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm gap-2">
+              <label for="sliderD" data-i18n="sl_D" class="font-medium text-afOrangeText">w_D — Impak Diskografi &amp; Karya (Lagu Hit, Penstriman)</label>
+              <span id="valD" class="font-mono font-bold text-alabaster tabular-nums shrink-0">25%</span>
+            </div>
+            <input id="sliderD" type="range" min="0" max="100" value="25" class="w-full gold-slider" oninput="handleWeightChange('D', this.value)" />
+          </div>
+
+          <!-- Slider F -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm gap-2">
+              <label for="sliderF" data-i18n="sl_F" class="font-medium text-magentaText">w_F — Halaju Peminat &amp; Jangkauan (Pelarasan Era)</label>
+              <span id="valF" class="font-mono font-bold text-alabaster tabular-nums shrink-0">20%</span>
+            </div>
+            <input id="sliderF" type="range" min="0" max="100" value="20" class="w-full gold-slider" oninput="handleWeightChange('F', this.value)" />
+          </div>
+
+          <!-- Slider M -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm gap-2">
+              <label for="sliderM" data-i18n="sl_M" class="font-medium text-crimsonText">w_M — Nilai Komersial &amp; Multidisiplin (Lakonan, Pengacaraan, Perniagaan)</label>
+              <span id="valM" class="font-mono font-bold text-alabaster tabular-nums shrink-0">15%</span>
+            </div>
+            <input id="sliderM" type="range" min="0" max="100" value="15" class="w-full gold-slider" oninput="handleWeightChange('M', this.value)" />
+          </div>
+
+          <!-- Slider L -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm gap-2">
+              <label for="sliderL" data-i18n="sl_L" class="font-medium text-plumText">w_L — Kelestarian &amp; Legasi (Tempoh Aktif)</label>
+              <span id="valL" class="font-mono font-bold text-alabaster tabular-nums shrink-0">15%</span>
+            </div>
+            <input id="sliderL" type="range" min="0" max="100" value="15" class="w-full gold-slider" oninput="handleWeightChange('L', this.value)" />
+          </div>
+        </div>
+
+        <!-- Live Top 8 Preview -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-4 border-b border-white/10">
+              <h3 data-i18n="eng_preview_title" class="font-display text-xl font-bold text-alabaster">Pratonton Top 8 Langsung</h3>
+              <span data-i18n="realtime_badge" class="font-mono text-[11px] text-goldLight">● Masa Nyata</span>
+            </div>
+            <div id="liveTopPreview" class="divide-y divide-white/5 mt-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <button onclick="switchSection('leaderboards')" data-i18n="eng_preview_cta" class="mt-5 w-full py-3 rounded-xl bg-afOrange text-canvas font-bold text-xs font-mono uppercase tracking-wider hover:brightness-110 transition min-h-[44px]">
+            Lihat Carta Kedudukan Penuh →
+          </button>
+        </div>
+      </div>
+    </section>
+
+<!-- ... existing code ... -->
+      <!-- 5 Sub-tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-white/10">
+        <button onclick="switchLeaderboardTab('fcsi')" data-lbtab="fcsi" data-i18n="lbtab_fcsi" class="lb-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold bg-afOrange text-canvas transition min-h-[42px]">
+          1. Kedudukan Kuasa FCSI
+        </button>
+        <button onclick="switchLeaderboardTab('wealth')" data-lbtab="wealth" data-i18n="lbtab_wealth" class="lb-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-semibold bg-surfaceLight text-slate-200 hover:bg-white/10 transition min-h-[42px]">
+          2. Nilai Bersih &amp; Empayar Komersial
+        </button>
+        <button onclick="switchLeaderboardTab('awards')" data-lbtab="awards" data-i18n="lbtab_awards" class="lb-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-semibold bg-surfaceLight text-slate-200 hover:bg-white/10 transition min-h-[42px]">
+          3. Prestij Kritikal &amp; Anugerah
+        </button>
+        <button onclick="switchLeaderboardTab('songs')" data-lbtab="songs" data-i18n="lbtab_songs" class="lb-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-semibold bg-surfaceLight text-slate-200 hover:bg-white/10 transition min-h-[42px]">
+          4. Karya Seni Ikonik
+        </button>
+        <button onclick="switchLeaderboardTab('fans')" data-lbtab="fans" data-i18n="lbtab_fans" class="lb-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-semibold bg-surfaceLight text-slate-200 hover:bg-white/10 transition min-h-[42px]">
+          5. Halaju Peminat Mengikut Era
+        </button>
+      </div>
+
+      <!-- TAB 1: OVERALL FCSI -->
+      <div id="lb-fcsi" class="lb-panel glass-card rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div data-i18n="lb_fcsi_desc" class="text-sm text-slate-300">Memaparkan 50 Alumni Teratas mengikut Skor FCSI langsung (Klik baris untuk profil penuh).</div>
+          <button onclick="switchSection('archive')" data-i18n="lb_view_all" class="text-xs font-mono text-afOrangeText hover:underline">Lihat semua 173 di Pustaka →</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-white/10 bg-white/[0.03] font-mono text-[11px] uppercase tracking-wider text-muted">
+                <th data-i18n="th_rank" class="py-3.5 px-4 sticky left-0 bg-surface z-10">Ked.</th>
+                <th data-i18n="th_alumni" class="py-3.5 px-4 sticky left-[60px] bg-surface z-10">Alumni</th>
+                <th data-i18n="th_season" class="py-3.5 px-4">Musim / Tempat</th>
+                <th data-i18n="th_roles" class="py-3.5 px-4">Peranan Utama</th>
+                <th data-i18n="th_tier" class="py-3.5 px-4">Tahap</th>
+                <th data-i18n="th_score" class="py-3.5 px-4 text-right">Skor FCSI</th>
+              </tr>
+            </thead>
+            <tbody id="fcsiTableBody" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: WEALTH & COMMERCIAL EMPIRE -->
+      <div id="lb-wealth" class="lb-panel hidden glass-card rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-white/10 space-y-1">
+          <div data-i18n="lb_wealth_title" class="text-sm font-semibold text-alabaster">Skala Komersial, Hasil Perniagaan &amp; Anggaran Kekayaan</div>
+          <p data-i18n="lb_wealth_note" class="text-xs text-muted">
+            Nota: Nilai bersih individu jarang diaudit secara terbuka di Malaysia. Jadual ini membezakan secara telus antara Hasil Dilaporkan (perniagaan) dan Anggaran Industri berdasarkan duta jenama, royalti dan pemfailan korporat.
+          </p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-white/10 bg-white/[0.03] font-mono text-[11px] uppercase tracking-wider text-muted">
+                <th data-i18n="th_rank" class="py-3.5 px-4">Ked.</th>
+                <th data-i18n="th_alumni" class="py-3.5 px-4">Alumni</th>
+                <th data-i18n="th_empire" class="py-3.5 px-4">Kenderaan Komersial / Empayar</th>
+                <th data-i18n="th_val" class="py-3.5 px-4">Skala Nilai / Hasil</th>
+                <th data-i18n="th_basis" class="py-3.5 px-4">Asas Data</th>
+              </tr>
+            </thead>
+            <tbody id="wealthTableBody" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: CRITICAL PRESTIGE & AWARDS -->
+      <div id="lb-awards" class="lb-panel hidden glass-card rounded-2xl overflow-hidden">
+        <div data-i18n="lb_awards_desc" class="p-4 sm:p-5 border-b border-white/10 text-sm text-slate-300">
+          Disusun mengikut prestij kritikal dan popular merentasi AJL (Anugerah Juara Lagu), AIM (Anugerah Industri Muzik), ABPBH, FFM dan AF Megastar.
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-white/10 bg-white/[0.03] font-mono text-[11px] uppercase tracking-wider text-muted">
+                <th data-i18n="th_rank" class="py-3.5 px-4">Ked.</th>
+                <th data-i18n="th_alumni" class="py-3.5 px-4">Alumni</th>
+                <th data-i18n="th_ajl" class="py-3.5 px-4">Juara Lagu AJL</th>
+                <th data-i18n="th_accolades" class="py-3.5 px-4">Pencapaian &amp; Anugerah Utama</th>
+                <th data-i18n="th_awd_idx" class="py-3.5 px-4 text-right">Indeks Anugerah</th>
+              </tr>
+            </thead>
+            <tbody id="awardsTableBody" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: ICONIC ART PIECES -->
+      <div id="lb-songs" class="lb-panel hidden glass-card rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div data-i18n="lb_songs_desc" class="text-sm text-slate-300">Karya seni ikonik (lagu &amp; filem) yang dipersembahkan atau dicipta oleh alumni Akademi Fantasia.</div>
+          <select id="songSortSelect" onchange="renderSongsTable()" class="bg-surfaceLight border border-white/15 rounded-lg px-3 py-2 text-xs text-alabaster font-mono focus:outline-none focus:border-afOrange">
+            <!-- Populated dynamically for BM/EN -->
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-white/10 bg-white/[0.03] font-mono text-[11px] uppercase tracking-wider text-muted">
+                <th data-i18n="th_song" class="py-3.5 px-4">Tajuk Karya</th>
+                <th data-i18n="th_artist" class="py-3.5 px-4">Artis AF</th>
+                <th data-i18n="th_composer" class="py-3.5 px-4">Komposer / Penulis</th>
+                <th data-i18n="th_year" class="py-3.5 px-4">Tahun</th>
+                <th data-i18n="th_status" class="py-3.5 px-4">Status AJL / Carta</th>
+                <th data-i18n="th_impact" class="py-3.5 px-4 text-right">Skor Impak</th>
+              </tr>
+            </thead>
+            <tbody id="songsTableBody" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 5: ERA-ADJUSTED FANBASE VELOCITY -->
+      <div id="lb-fans" class="lb-panel hidden glass-card rounded-2xl overflow-hidden">
+        <div data-i18n="lb_fans_desc" class="p-4 sm:p-5 border-b border-white/10 text-sm text-slate-300">
+          Menggabungkan jangkauan digital moden (Instagram, TikTok, Spotify/YouTube) dengan Indeks Peminat Pelarasan Era bagi menilai fenomena era pra-media sosial (cth. dominasi SMS &amp; album fizikal Mawi 2005–2007) secara adil.
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-white/10 bg-white/[0.03] font-mono text-[11px] uppercase tracking-wider text-muted">
+                <th data-i18n="th_rank" class="py-3.5 px-4">Ked.</th>
+                <th data-i18n="th_alumni" class="py-3.5 px-4">Alumni</th>
+                <th data-i18n="th_footprint" class="py-3.5 px-4">Jejak Digital &amp; Era</th>
+                <th data-i18n="th_archetype" class="py-3.5 px-4">Arketip Khalayak</th>
+                <th data-i18n="th_fan_idx" class="py-3.5 px-4 text-right">Indeks Pelarasan Era</th>
+              </tr>
+            </thead>
+            <tbody id="fansTableBody" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 4: ANALYTICAL DASHBOARD (CHART.JS)                         -->
+    <!-- ================================================================== -->
+    <section id="sec-analytics" class="app-section hidden space-y-8">
+      <div>
+        <div data-i18n="ana_kicker" class="font-mono text-xs uppercase tracking-widest text-afOrangeText">Visualisasi Data</div>
+        <h2 data-i18n="ana_title" class="font-display text-3xl sm:text-4xl font-bold text-alabaster">Papan Pemuka Analitik Empirikal</h2>
+        <p data-i18n="ana_sub" class="text-sm text-muted mt-1">Visualisasi interaktif meneliti korelasi antara undian dalam rancangan dan kejayaan kerjaya jangka panjang.</p>
+      </div>
+
+      <!-- Chart 1: AF Placement Paradox -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 data-i18n="ch1_title" class="font-display text-xl font-bold text-alabaster">1. Plot Sebaran "Paradoks Kedudukan AF"</h3>
+            <p data-i18n="ch1_sub" class="text-xs text-muted">Kedudukan Akhir AF (Paksi-X: ke-1 hingga ke-16) vs. Skor FCSI Pasca-AF (Paksi-Y). Klik mana-mana titik untuk melihat profil alumni.</p>
+          </div>
+          <span data-i18n="ch_sync" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-gold/15 text-goldLight border border-gold/45">Disegerakkan FCSI</span>
+        </div>
+        <div class="relative w-full h-[270px] sm:h-[330px] lg:h-[370px]">
+          <canvas id="paradoxChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Charts 2 & 3 Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 data-i18n="ch2_title" class="font-display text-xl font-bold text-alabaster">2. Pecahan Haluan Kerjaya (N = 173)</h3>
+            <p data-i18n="ch2_sub" class="text-xs text-muted">Taburan haluan kerjaya utama pasca-AF merentasi semua 13 musim.</p>
+          </div>
+          <div class="relative w-full h-[270px] sm:h-[330px] lg:h-[370px] flex items-center justify-center">
+            <canvas id="outcomeChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 data-i18n="ch3_title" class="font-display text-xl font-bold text-alabaster">3. Hasil Bakat Mengikut Musim</h3>
+            <p data-i18n="ch3_sub" class="text-xs text-muted">Purata Skor FCSI &amp; bilangan alumni Tahap S/A merentasi AF1 hingga AF2016.</p>
+          </div>
+          <div class="relative w-full h-[270px] sm:h-[330px] lg:h-[370px]">
+            <canvas id="seasonChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 5: COMPREHENSIVE 173 ALUMNI LIBRARY                        -->
+    <!-- ================================================================== -->
+    <section id="sec-archive" class="app-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <div data-i18n="arc_kicker" class="font-mono text-xs uppercase tracking-widest text-afOrangeText">Senarai Sejarah Lengkap</div>
+          <h2 data-i18n="arc_title" class="font-display text-3xl sm:text-4xl font-bold text-alabaster">Pustaka 173 Alumni AF</h2>
+          <p data-i18n="arc_sub" class="text-sm text-muted mt-1">Cari dan tapis setiap peserta daripada AF1 (2003) hingga AF2016 (AF13).</p>
+        </div>
+        <div id="archiveCountBadge" class="font-mono text-xs px-3 py-1.5 rounded-lg bg-surfaceLight border border-white/15 text-goldLight tabular-nums">
+          Memaparkan 173 daripada 173 Alumni
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="glass-card rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <input id="searchInput" type="text" placeholder="Cari nama, musim, lagu hit, peranan..." oninput="renderArchive()" class="bg-canvas border border-white/15 rounded-xl px-4 py-2.5 text-sm text-alabaster placeholder-slate-400 focus:outline-none focus:border-afOrange min-h-[44px]" />
+        <select id="seasonFilter" onchange="renderArchive()" class="bg-canvas border border-white/15 rounded-xl px-3 py-2.5 text-sm text-alabaster focus:outline-none focus:border-afOrange min-h-[44px]"></select>
+        <select id="tierFilter" onchange="renderArchive()" class="bg-canvas border border-white/15 rounded-xl px-3 py-2.5 text-sm text-alabaster focus:outline-none focus:border-afOrange min-h-[44px]"></select>
+        <select id="roleFilter" onchange="renderArchive()" class="bg-canvas border border-white/15 rounded-xl px-3 py-2.5 text-sm text-alabaster focus:outline-none focus:border-afOrange min-h-[44px]"></select>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="archiveGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-white/10 mt-16 py-8 text-center text-xs text-muted bg-void">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <div data-i18n="footer_title" class="font-display text-slate-200 text-sm font-semibold">Akademi Fantasia: Arkib Empirikal &amp; Legasi Kejayaan (2003–2026)</div>
+      <p data-i18n="footer_note">Arkib penyelidikan kuantitatif bebas. Penilaian kewangan membezakan secara telus antara hasil korporat yang dilaporkan secara terbuka dan anggaran industri.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== ALUMNI DETAIL MODAL ==================== -->
+  <div id="alumniModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-sm" onclick="if(event.target===this) closeAlumniModal()">
+    <div class="glass-card border-afOrange/45 rounded-3xl w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-6 relative shadow-2xl">
+<!-- ... existing code ... -->
+        era_classic: "2003–2012 • Era Klasik",
+        era_modern: "2013–2016+ • Era Baharu",
+        hero_badge: "Monograf Penyelidikan Empirikal",
+        heroTitleHTML: 'Akademi Fantasia: <span class="af-gradient-text">Arkib Empirikal</span> &amp; Legasi Kejayaan',
+        heroSubtitleHTML: 'Merentasi 13 musim rasmi (2003–2016) dan <em class="text-alabaster font-semibold">AF Megastar</em>, program <strong class="text-alabaster">Akademi Fantasia</strong> terbitan Astro telah melahirkan <strong class="text-goldLight">173 alumni</strong> ke dalam ekosistem hiburan Malaysia. Analisis kuantitatif membuktikan AF merupakan inkubator bakat moden paling produktif di negara ini—menghasilkan 7 Juara Anugerah Juara Lagu (AJL), pelakon pecah panggung, penyampai radio nasional, serta usahawan berjaya bernilai jutaan ringgit.',
+<!-- ... existing code ... -->
+        era_classic: "2003–2012 • Classic Era",
+        era_modern: "2013–2016+ • Modern Era",
+        hero_badge: "Empirical Research Monograph",
+        heroTitleHTML: 'Akademi Fantasia: <span class="af-gradient-text">The Empirical Legacy</span> &amp; Success Archive',
+        heroSubtitleHTML: 'Across 13 regular seasons (2003–2016) and <em class="text-alabaster font-semibold">AF Megastar</em>, Astro\'s <strong class="text-alabaster">Akademi Fantasia</strong> graduated <strong class="text-goldLight">173 alumni</strong> into the Malaysian entertainment ecosystem. Quantitative analysis proves AF functioned as Malaysia\'s most productive modern talent incubator—yielding 7 Anugerah Juara Lagu (AJL) Grand Champions, box-office actors, national radio anchors, and multi-million ringgit entrepreneurs.',
+<!-- ... existing code ... -->
+      // Update toggle pill styles
+      const btnMS = document.getElementById('btnLangMS');
+      const btnEN = document.getElementById('btnLangEN');
+      if (lang === 'ms') {
+        btnMS.className = "px-2.5 sm:px-3 py-1 rounded-full font-mono text-[11px] sm:text-xs font-bold transition-all bg-afOrange text-canvas shadow";
+        btnEN.className = "px-2.5 sm:px-3 py-1 rounded-full font-mono text-[11px] sm:text-xs font-bold transition-all text-slate-200 hover:text-white";
+      } else {
+        btnEN.className = "px-2.5 sm:px-3 py-1 rounded-full font-mono text-[11px] sm:text-xs font-bold transition-all bg-afOrange text-canvas shadow";
+        btnMS.className = "px-2.5 sm:px-3 py-1 rounded-full font-mono text-[11px] sm:text-xs font-bold transition-all text-slate-200 hover:text-white";
+      }
+<!-- ... existing code ... -->
+    // =========================================================================
+    // 5. NAVIGATION & TAB SWITCHING
+    // =========================================================================
+    function toggleMobileMenu(forceState) {
+      const menu = document.getElementById('mobileMenu');
+      const icon = document.getElementById('hamburgerIcon');
+      const btn = document.getElementById('mobileMenuBtn');
+      const willOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+      if (willOpen) {
+        menu.classList.remove('hidden');
+        icon.textContent = '✕';
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        menu.classList.add('hidden');
+        icon.textContent = '☰';
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function switchSection(secId) {
+      document.querySelectorAll('.app-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('sec-' + secId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === secId) {
+          btn.classList.add('text-obsidian', 'bg-afOrange', 'border-afOrange');
+          btn.classList.remove('text-slate-200', 'border-transparent');
+        } else {
+          btn.classList.remove('text-obsidian', 'bg-afOrange', 'border-afOrange');
+          btn.classList.add('text-slate-200', 'border-transparent');
+        }
+      });
+
+      if (secId === 'analytics') {
+        setTimeout(() => initOrUpdateCharts(), 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchLeaderboardTab(tabId) {
+      document.querySelectorAll('.lb-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('lb-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.lb-tab').forEach(btn => {
+        if (btn.dataset.lbtab === tabId) {
+          btn.classList.add('bg-afOrange', 'text-canvas', 'font-bold');
+          btn.classList.remove('bg-surfaceLight', 'text-slate-200');
+        } else {
+          btn.classList.remove('bg-afOrange', 'text-canvas', 'font-bold');
+          btn.classList.add('bg-surfaceLight', 'text-slate-200');
+        }
+      });
+    }
+<!-- ... existing code ... -->
+      Chart.defaults.color = '#CBD5E1';
+      Chart.defaults.font.family = '"JetBrains Mono", monospace';
+
+      const commonTooltip = {
+        backgroundColor: '#14141D',
+        borderColor: '#FF8C1A',
+        borderWidth: 1,
+        titleColor: '#FFE066',
+        bodyColor: '#F8FAFC',
+        padding: 10
+      };
+
+      const outliers = ["Ayda Jebat", "Aizat Amdan", "Rich Gimbang", "Idayu", "Amir Jahari", "Dafi"];
+      const regularPts = [];
+      const outlierPts = [];
+      ALL_ALUMNI.forEach(a => {
+        const pt = { x: a.placement, y: Number(a.score.toFixed(1)), label: `${a.name} (${a.season})`, id: a.id };
+        if (outliers.includes(a.name)) outlierPts.push(pt);
+        else regularPts.push(pt);
+      });
+
+      charts.paradox = new Chart(document.getElementById('paradoxChart'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: t('chart1Outlier'),
+              data: outlierPts,
+              backgroundColor: '#FFD21F',
+              borderColor: '#FF8C1A',
+              pointRadius: 7,
+              pointHoverRadius: 9
+            },
+            {
+              label: t('chart1Other'),
+              data: regularPts,
+              backgroundColor: 'rgba(240, 29, 136, 0.55)',
+              borderColor: '#F01D88',
+              pointRadius: 4.5,
+              pointHoverRadius: 7
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (evt, elements) => {
+            if (elements.length > 0) {
+              const el = elements[0];
+              const pt = charts.paradox.data.datasets[el.datasetIndex].data[el.index];
+              if (pt && pt.id) openAlumniModal(pt.id);
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: t('chart1X'), color: '#CBD5E1' },
+              min: 0, max: 17, grid: { color: 'rgba(255,255,255,0.08)' }
+            },
+            y: {
+              title: { display: true, text: t('chart1Y'), color: '#CBD5E1' },
+              min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.08)' }
+            }
+          },
+          plugins: {
+            tooltip: {
+              ...commonTooltip,
+              callbacks: {
+                label: ctx => `${ctx.raw.label}: ${t('placeWord')} #${ctx.raw.x} → FCSI ${ctx.raw.y}`
+              }
+            }
+          }
+        }
+      });
+
+      // Chart 2: Career Outcome Doughnut
+      const counts = [0, 0, 0, 0, 0, 0];
+      ALL_ALUMNI.forEach(a => {
+        if (a.tier === 'D') counts[5]++;
+        else if (a.roles[0] === 'Actor') counts[1]++;
+        else if (a.roles[0] === 'Host/DJ') counts[2]++;
+        else if (a.roles[0] === 'Composer') counts[3]++;
+        else if (a.roles[0] === 'Entrepreneur') counts[4]++;
+        else counts[0]++;
+      });
+
+      charts.outcome = new Chart(document.getElementById('outcomeChart'), {
+        type: 'doughnut',
+        data: {
+          labels: t('chart2Labels'),
+          datasets: [{
+            data: counts,
+            backgroundColor: ['#FFD21F', '#FF8C1A', '#F01D88', '#FF5233', '#B83B92', '#94A3B8'],
+            borderColor: '#09090D',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            tooltip: commonTooltip,
+            legend: { position: 'right', labels: { color: '#CBD5E1', boxWidth: 12, font: { size: 11 } } }
+          }
+        }
+      });
+
+      // Chart 3: Season-by-Season Talent Yield (Avg FCSI + Tier S/A Count)
+      const seasons = ["AF1","AF2","AF3","AF4","AF5","AF6","AF7","AF8","AF9","AF2013","AF2014","AF2015","AF2016"];
+      const avgScores = seasons.map(s => {
+        const list = ALL_ALUMNI.filter(a => a.season === s);
+        return Number((list.reduce((acc, a) => acc + a.score, 0) / list.length).toFixed(1));
+      });
+      const saCounts = seasons.map(s => ALL_ALUMNI.filter(a => a.season === s && (a.tier === 'S' || a.tier === 'A')).length);
+
+      charts.season = new Chart(document.getElementById('seasonChart'), {
+        type: 'bar',
+        data: {
+          labels: seasons,
+          datasets: [
+            {
+              label: t('chart3Avg'),
+              data: avgScores,
+              backgroundColor: 'rgba(255, 140, 26, 0.85)',
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              label: t('chart3SA'),
+              data: saCounts,
+              backgroundColor: 'rgba(240, 29, 136, 0.80)',
+              borderRadius: 6,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { tooltip: commonTooltip },
+          scales: {
+            y: { type: 'linear', position: 'left', grid: { color: 'rgba(255,255,255,0.08)' }, title: { display: true, text: 'FCSI', color: '#CBD5E1' } },
+            y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { stepSize: 1 }, title: { display: true, text: 'S/A', color: '#CBD5E1' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+<!-- ... existing code ... -->
